@@ -27,7 +27,7 @@ export class DeliveryService {
     );
   }
 
-  getDeliveryById(id: number): Observable<ApiResponse<DeliveryDetails>> {
+  getDeliveryById(id: number | null): Observable<ApiResponse<DeliveryDetails>> {
     return this.http.get<ApiResponse<DeliveryDetails>>(
       `${this.apiUrl}deliveries/${id}`
     );
@@ -38,6 +38,8 @@ export class DeliveryService {
       `${this.apiUrl}deliveries/tracking/${trackingNumber}`
     );
   }
+  
+  
 
   searchDeliveries(request: SearchDeliveryRequest): Observable<ApiResponse<{ content: Delivery[]; totalElements: number; totalPages: number; number: number; size: number }>> {
     let params = new HttpParams();

@@ -1,0 +1,16 @@
+node_modules
+dist
+.angular
+.git
+.gitignore
+.vscode
+.idea
+*.log
+coverage
+.cypress
+cypress/videos
+cypress/screenshots
+.env
+*.md
+.DS_Store
+

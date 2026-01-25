@@ -1,6 +1,20 @@
+// Determine API URL based on environment
+const getApiUrl = (): string => {
+  if (typeof window !== 'undefined') {
+    const origin = window.location.origin;
+    // Development: API on different port
+    if (origin.includes(':4200')) {
+      return 'http://localhost:8080/api/v3/';
+    }
+    // Production/Docker: API proxied through nginx on same origin
+    return `${origin}/api/v3/`;
+  }
+  return 'http://localhost:8080/api/v3/';
+};
+
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:8080/api/v3/',
+  apiUrl: getApiUrl(),
 
   // Auth endpoints
   auth: {
