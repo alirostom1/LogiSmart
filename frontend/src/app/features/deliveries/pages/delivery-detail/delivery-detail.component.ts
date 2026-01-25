@@ -1,11 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Route, Router } from '@angular/router';
 import { DeliveryService } from '../../../../core/services/delivery.service';
 import { CourierService } from '../../../../core/services/courier.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { DeliveryDetails, DeliveryStatus, CourierResponse } from '../../../../core/models/delivery.model';
+import { ApiResponse } from '../../../../core/models/user.model';
 
 @Component({
   selector: 'app-delivery-detail',
@@ -19,6 +20,7 @@ export class DeliveryDetailComponent implements OnInit {
   authService = inject(AuthService);
   route = inject(ActivatedRoute);
   router = inject(Router);
+
 
   isSender(): boolean {
     const user = this.authService.getStoredUser();
@@ -57,7 +59,11 @@ export class DeliveryDetailComponent implements OnInit {
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
     if (id && !isNaN(+id)) {
-      this.loadDelivery(+id);
+      const response = this.route.snapshot.data['delivery'] as ApiResponse<DeliveryDetails>;
+      this.delivery.set(response.data || null);
+      this.newStatus = response.data?.status || '';
+      this.selectedCollectingCourier = response.data?.collectingCourier?.id || null;
+      this.selectedShippingCourier = response.data?.shippingCourier?.id || null;
     } else {
       this.error.set('ID de livraison invalide');
       this.loading.set(false);
@@ -100,7 +106,7 @@ export class DeliveryDetailComponent implements OnInit {
     }
   }
 
-  loadDelivery(id: number) {
+  /*loadDelivery(id: number) {
     this.loading.set(true);
     this.error.set(null);
 
@@ -121,7 +127,7 @@ export class DeliveryDetailComponent implements OnInit {
         this.loading.set(false);
       }
     });
-  }
+  }*/
 
   updateStatus() {
     const d = this.delivery();

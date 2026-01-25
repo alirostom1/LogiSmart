@@ -14,6 +14,6 @@ export const dashboardRedirectGuard: CanActivateFn = (route, state) => {
     router.navigate(['/dashboard/manager'], { replaceUrl: true });
   }
   
-  return false; // Prevent route activation since we're redirecting
+  return false;
 };
 

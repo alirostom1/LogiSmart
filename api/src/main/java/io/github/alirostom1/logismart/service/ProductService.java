@@ -31,6 +31,7 @@ public class ProductService {
             throw new ProductNameAlreadyExistsException(request.getName());
         }
         Product product = productMapper.toEntity(request);
+        product.setSlug(product.getName().toLowerCase() + "-" + product.getCategory());
         product.setSender(Sender.builder().id(senderId).build());
         Product savedProduct = productRepo.save(product);
         return productMapper.toResponse(savedProduct);
@@ -93,6 +94,7 @@ public class ProductService {
         }
         productMapper.updateFromRequest(request,product);
 
+        product.setSlug(product.getName().toLowerCase() + "-" + product.getCategory());
         Product updatedProduct = productRepo.save(product);
         return productMapper.toResponse(updatedProduct);
     }

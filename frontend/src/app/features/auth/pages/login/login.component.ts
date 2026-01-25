@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule , ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { catchError, finalize } from 'rxjs/operators';
@@ -9,45 +9,55 @@ import { of } from 'rxjs';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule],
   templateUrl: './login.component.html'
 })
 export class LoginComponent {
   authService = inject(AuthService);
   router = inject(Router);
 
-  email = '';
-  password = '';
-  loading = false;
-  error = '';
+  loginForm = new FormGroup({
+    email: new FormControl<string>('', [Validators.required, Validators.email]),
+    password: new FormControl<string>('', [Validators.required]),
+  });
+
+  get email() {
+    return this.loginForm.get('email');
+  }
+
+  get password() {
+    return this.loginForm.get('password');
+  }
+
+  loading = signal(false);
+  error = signal('');
 
   login() {
-    if (!this.email || !this.password) {
-      this.error = 'Veuillez remplir tous les champs';
+    this.loading.set(true);
+    this.error.set('');
+
+    if (this.loginForm.invalid) {
+      this.error.set('Veuillez remplir tous les champs');
+      this.loading.set(false);
       return;
     }
 
-    this.loading = true;
-    this.error = '';
-
-    this.authService.login({ email: this.email, password: this.password })
+    this.authService.login({ email: this.email?.value ?? '', password: this.password?.value ?? '' })
       .pipe(
         catchError(err => {
-          this.error = err.error?.message || 'Erreur lors de la connexion';
+          this.error.set(err.error?.message || 'Erreur lors de la connexion');
           return of(null);
         }),
         finalize(() => {
-          this.loading = false;
+          this.loading.set(false);
         })
       )
       .subscribe({
         next: (res) => {
           if (res?.success && res.data) {
-            console.log('Login successful, user data:', res.data);
-            console.log('User role:', res.data.role);
             this.authService.redirectBasedOnRole(res.data.role);
           } else if (res) {
-            this.error = res.message || 'Erreur lors de la connexion';
+            this.error.set(res.message || 'Erreur lors de la connexion');
           }
         }
       });

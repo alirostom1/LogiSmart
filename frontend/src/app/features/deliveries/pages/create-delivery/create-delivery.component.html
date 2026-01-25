@@ -8,7 +8,7 @@
   <div *ngIf="error()" class="bg-red-100 text-red-700 p-3 rounded mb-4">{{error()}}</div>
   <div *ngIf="success()" class="bg-green-100 text-green-700 p-3 rounded mb-4">{{success()}}</div>
 
-  <form (ngSubmit)="createDelivery()" class="space-y-6">
+  <form [formGroup]="deliveryForm" (ngSubmit)="createDelivery()" class="space-y-6">
     <!-- Delivery Info -->
     <div class="bg-white p-6 rounded shadow">
       <h2 class="text-lg font-semibold mb-4">Informations de livraison</h2>
@@ -16,11 +16,9 @@
         <div>
           <label class="block text-sm font-medium mb-1">Description *</label>
           <textarea 
-            [(ngModel)]="deliveryForm.description"
-            name="description"
+            formControlName="description"
             class="w-full px-3 py-2 border rounded"
-            rows="3"
-            required></textarea>
+            rows="3"></textarea>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
@@ -28,19 +26,16 @@
             <label class="block text-sm font-medium mb-1">Poids (kg) *</label>
             <input 
               type="number" 
-              [(ngModel)]="deliveryForm.weight"
-              name="weight"
+              formControlName="weight"
               class="w-full px-3 py-2 border rounded"
               step="0.01"
-              min="0.01"
-              required>
+              min="0.01">
           </div>
 
           <div>
             <label class="block text-sm font-medium mb-1">Priorité *</label>
             <select 
-              [(ngModel)]="deliveryForm.priority"
-              name="priority"
+              formControlName="priority"
               class="w-full px-3 py-2 border rounded">
               <option *ngFor="let priority of priorityOptions" [value]="priority">
                 {{priority === 'LOW' ? 'Basse' : priority === 'MEDIUM' ? 'Moyenne' : 'Haute'}}
@@ -59,22 +54,18 @@
           <label class="block text-sm font-medium mb-1">Adresse *</label>
           <input 
             type="text" 
-            [(ngModel)]="deliveryForm.pickupAddress"
-            name="pickupAddress"
-            class="w-full px-3 py-2 border rounded"
-            required>
+            formControlName="pickupAddress"
+            class="w-full px-3 py-2 border rounded">
         </div>
 
         <div>
           <label class="block text-sm font-medium mb-1">Code postal *</label>
           <input 
             type="text" 
-            [(ngModel)]="deliveryForm.pickupPostalCode"
-            name="pickupPostalCode"
+            formControlName="pickupPostalCode"
             class="w-full px-3 py-2 border rounded"
             pattern="[0-9]{5}"
-            maxlength="5"
-            required>
+            maxlength="5">
         </div>
       </div>
     </div>
@@ -87,38 +78,32 @@
           <label class="block text-sm font-medium mb-1">Adresse *</label>
           <input 
             type="text" 
-            [(ngModel)]="deliveryForm.shippingAddress"
-            name="shippingAddress"
-            class="w-full px-3 py-2 border rounded"
-            required>
+            formControlName="shippingAddress"
+            class="w-full px-3 py-2 border rounded">
         </div>
 
         <div>
           <label class="block text-sm font-medium mb-1">Code postal *</label>
           <input 
             type="text" 
-            [(ngModel)]="deliveryForm.shippingPostalCode"
-            name="shippingPostalCode"
+            formControlName="shippingPostalCode"
             class="w-full px-3 py-2 border rounded"
             pattern="[0-9]{5}"
-            maxlength="5"
-            required>
+            maxlength="5">
         </div>
       </div>
     </div>
 
     <!-- Recipient Info -->
-    <div class="bg-white p-6 rounded shadow">
+    <div class="bg-white p-6 rounded shadow" formGroupName="recipientData">
       <h2 class="text-lg font-semibold mb-4">Informations du destinataire</h2>
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-medium mb-1">Nom *</label>
+          <label class="block text-sm font-medium mb-1">Nom</label>
           <input 
             type="text" 
-            [(ngModel)]="deliveryForm.recipientData.name"
-            name="recipientName"
-            class="w-full px-3 py-2 border rounded"
-            required>
+            formControlName="name"
+            class="w-full px-3 py-2 border rounded">
         </div>
 
         <div class="grid grid-cols-2 gap-4">
@@ -126,26 +111,22 @@
             <label class="block text-sm font-medium mb-1">Email *</label>
             <input 
               type="email" 
-              [(ngModel)]="deliveryForm.recipientData.email"
-              name="recipientEmail"
-              class="w-full px-3 py-2 border rounded"
-              required>
+              formControlName="email"
+              class="w-full px-3 py-2 border rounded">
           </div>
 
           <div>
             <label class="block text-sm font-medium mb-1">Téléphone *</label>
             <input 
               type="tel" 
-              [(ngModel)]="deliveryForm.recipientData.phone"
-              name="recipientPhone"
-              class="w-full px-3 py-2 border rounded"
-              required>
+              formControlName="phone"
+              class="w-full px-3 py-2 border rounded">
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Products -->
+    <!-- Products - Keep ngModel here since it's separate from the reactive form -->
     <div class="bg-white p-6 rounded shadow">
       <div class="flex justify-between items-center mb-4">
         <h2 class="text-lg font-semibold">Produits (optionnel)</h2>
@@ -163,7 +144,7 @@
             <label class="block text-sm font-medium mb-1">Produit</label>
             <select 
               [(ngModel)]="selectedProduct.product"
-              [name]="'product' + i"
+              [ngModelOptions]="{standalone: true}"
               class="w-full px-3 py-2 border rounded">
               <option [ngValue]="null">Sélectionner un produit</option>
               <option *ngFor="let product of availableProducts()" [ngValue]="product">
@@ -177,10 +158,9 @@
             <input 
               type="number" 
               [(ngModel)]="selectedProduct.quantity"
-              [name]="'quantity' + i"
+              [ngModelOptions]="{standalone: true}"
               class="w-full px-3 py-2 border rounded"
-              min="1"
-              value="1">
+              min="1">
           </div>
 
           <button 
@@ -198,7 +178,7 @@
     <div class="flex gap-4">
       <button 
         type="submit"
-        [disabled]="loading() || !isFormValid()"
+        [disabled]="loading() || deliveryForm.invalid"
         class="flex-1 bg-blue-600 text-white px-6 py-3 rounded hover:bg-blue-700 disabled:bg-gray-400 font-medium">
         Créer la livraison
       </button>
@@ -211,4 +191,3 @@
     </div>
   </form>
 </div>
-
